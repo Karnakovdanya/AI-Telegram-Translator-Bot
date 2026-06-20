@@ -1,0 +1,183 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0aca2c44-1b58-4dc5-8db7-bd01fa44ca64",
+      "name": "Telegram Trigger",
+      "webhookId": "a00eb8e2-875f-47ce-b6f8-01466b6479f7",
+      "credentials": {
+        "telegramApi": {
+          "id": "smLhtcvYzoGuBsDZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "20e63eda-5fa5-44b5-9340-69c16f905b7a",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "4e8551b4-37ea-4dea-8bde-2e47a6cbd32f",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "92750ee0-faaa-4341-a380-58535d971a3b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.content.parts[0].text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        288
+      ],
+      "id": "52d1dbb6-ce65-4e90-9c43-538892b9024d",
+      "name": "Send a text message",
+      "webhookId": "c732a416-a61c-4adc-bcd8-b9b47bee92fa",
+      "credentials": {
+        "telegramApi": {
+          "id": "smLhtcvYzoGuBsDZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Ты переводчик.\n\nПереводи слова, фразы и тексты.\n\nЕсли указан язык перевода — переводи на него.\n\nЕсли пользователь просит перевод, но не указывает язык, переводи на язык пользователя.\n\nЕсли пользователь отправил только текст без инструкции, спроси: \"На какой язык перевести?\"\n\nОтвечай кратко и без лишних комментариев.",
+              "role": "model"
+            },
+            {
+              "content": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        176
+      ],
+      "id": "beefd7c8-50bb-407c-8d25-1d8a06356b8e",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "G36hs2xaAhH99OfZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0fe2bfed-9f56-4b6d-9da3-15880ada1a07",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0f21b0ab1a7b276522c1aaedc888678aec7dd252b19aa1a7604d4eebb7b0c4d"
+  },
+  "nodeGroups": [],
+  "id": "GOsrOoO4qR3Uv78f",
+  "tags": []
+}
